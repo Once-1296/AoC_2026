@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"strings"
 )
-func part1(input string) {
+func Part1(input string) {
 	// Implement the solution for day 1 here
 	fmt.Println("Part 1 solution for day 1")
 	mp := make(map[int]int)
@@ -51,7 +51,7 @@ func part1(input string) {
 	fmt.Printf("Answer: %d\n", prod)
 }
 
-func part2(input string) {
+func Part2(input string) {
 	// Implement the solution for day 1 part 2 here
 	fmt.Println("Part 2 solution for day 1")
 	mp := make(map[int]int)
