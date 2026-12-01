@@ -1,0 +1,39 @@
+package main
+
+import (
+	"fmt"
+	"os"
+	"strconv"
+	"strings"
+	"github.com/Once-1296/AoC_2026/days/day1"
+)
+
+func main() {
+	if len(os.Args) < 2 {
+		fmt.Println("Please provide a day number as an argument.")
+		return
+	}
+
+	day, err := strconv.Atoi(os.Args[1])
+	if err != nil || day < 1 || day > 25 {
+		fmt.Println("Invalid day number. Please provide a number between 1 and 25.")
+		return
+	}
+
+	inputFile := fmt.Sprintf("inputs/day%d.txt", day)
+	inputData, err := os.ReadFile(inputFile)
+	if err != nil {
+		fmt.Printf("Error reading input file for day %d: %v\n", day, err)
+		return
+	}
+
+	input := strings.TrimSpace(string(inputData))
+	switch day {
+	case 1:
+		day1.Part1(input)
+		day1.Part2(input)
+	default:
+		fmt.Printf("Day %d is not implemented yet.\n", day)
+	}
+}
+
