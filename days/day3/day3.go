@@ -6,7 +6,7 @@ import (
 )
 
 func Part1(input string) {
-	// Implement the solution for day 1 here
+	// Implement the solution for day 3 part 1 here
 	fmt.Println("Part 1 solution for day 3")
 	grid := make([][]rune, 0)
 	for line := range strings.Lines(input) {
@@ -108,7 +108,7 @@ func check(square []Point) bool {
 }
 
 func Part2(input string) {
-	// Implement the solution for day 1 part 2 here
+	// Implement the solution for day 3 part 2 here
 	fmt.Println("Part 2 solution for day 3")
 	grid := make([][]rune, 0)
 	for line := range strings.Lines(input) {
