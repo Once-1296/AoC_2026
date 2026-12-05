@@ -1,0 +1,36 @@
+goos: linux
+goarch: amd64
+pkg: github.com/Once-1296/AoC_2026/hashing/md5
+cpu: 13th Gen Intel(R) Core(TM) i5-13450HX
+BenchmarkCustomMD5_64B-16     	  159718	      7235 ns/op	   8.85 MB/s	     128 B/op	       1 allocs/op
+BenchmarkCustomMD5_64B-16     	  165573	      7248 ns/op	   8.83 MB/s	     128 B/op	       1 allocs/op
+BenchmarkCustomMD5_64B-16     	  165403	      7206 ns/op	   8.88 MB/s	     128 B/op	       1 allocs/op
+BenchmarkCustomMD5_64B-16     	  164001	      7209 ns/op	   8.88 MB/s	     128 B/op	       1 allocs/op
+BenchmarkCustomMD5_64B-16     	  164780	      7210 ns/op	   8.88 MB/s	     128 B/op	       1 allocs/op
+BenchmarkStdMD5_64B-16        	 7971436	       150.4 ns/op	 425.52 MB/s	       0 B/op	       0 allocs/op
+BenchmarkStdMD5_64B-16        	 7962594	       150.5 ns/op	 425.34 MB/s	       0 B/op	       0 allocs/op
+BenchmarkStdMD5_64B-16        	 7940380	       150.5 ns/op	 425.19 MB/s	       0 B/op	       0 allocs/op
+BenchmarkStdMD5_64B-16        	 7960056	       150.5 ns/op	 425.18 MB/s	       0 B/op	       0 allocs/op
+BenchmarkStdMD5_64B-16        	 7954392	       150.5 ns/op	 425.15 MB/s	       0 B/op	       0 allocs/op
+BenchmarkCustomMD5_1KB-16     	   21235	     56334 ns/op	  18.18 MB/s	    1536 B/op	       1 allocs/op
+BenchmarkCustomMD5_1KB-16     	   21315	     56227 ns/op	  18.21 MB/s	    1536 B/op	       1 allocs/op
+BenchmarkCustomMD5_1KB-16     	   21320	     56272 ns/op	  18.20 MB/s	    1536 B/op	       1 allocs/op
+BenchmarkCustomMD5_1KB-16     	   21279	     56572 ns/op	  18.10 MB/s	    1536 B/op	       1 allocs/op
+BenchmarkCustomMD5_1KB-16     	   21276	     56385 ns/op	  18.16 MB/s	    1536 B/op	       1 allocs/op
+BenchmarkStdMD5_1KB-16        	  899046	      1299 ns/op	 788.47 MB/s	       0 B/op	       0 allocs/op
+BenchmarkStdMD5_1KB-16        	  920797	      1297 ns/op	 789.35 MB/s	       0 B/op	       0 allocs/op
+BenchmarkStdMD5_1KB-16        	  905569	      1298 ns/op	 788.62 MB/s	       0 B/op	       0 allocs/op
+BenchmarkStdMD5_1KB-16        	  914636	      1297 ns/op	 789.24 MB/s	       0 B/op	       0 allocs/op
+BenchmarkStdMD5_1KB-16        	  917590	      1298 ns/op	 789.06 MB/s	       0 B/op	       0 allocs/op
+BenchmarkCustomMD5_64KB-16    	     354	   3377422 ns/op	  19.40 MB/s	   90112 B/op	       1 allocs/op
+BenchmarkCustomMD5_64KB-16    	     354	   3381285 ns/op	  19.38 MB/s	   90112 B/op	       1 allocs/op
+BenchmarkCustomMD5_64KB-16    	     352	   3387267 ns/op	  19.35 MB/s	   90112 B/op	       1 allocs/op
+BenchmarkCustomMD5_64KB-16    	     354	   3387201 ns/op	  19.35 MB/s	   90112 B/op	       1 allocs/op
+BenchmarkCustomMD5_64KB-16    	     354	   3384601 ns/op	  19.36 MB/s	   90113 B/op	       1 allocs/op
+BenchmarkStdMD5_64KB-16       	   15292	     78440 ns/op	 835.49 MB/s	       0 B/op	       0 allocs/op
+BenchmarkStdMD5_64KB-16       	   15300	     78463 ns/op	 835.25 MB/s	       0 B/op	       0 allocs/op
+BenchmarkStdMD5_64KB-16       	   15303	     78407 ns/op	 835.85 MB/s	       0 B/op	       0 allocs/op
+BenchmarkStdMD5_64KB-16       	   15304	     78394 ns/op	 835.98 MB/s	       0 B/op	       0 allocs/op
+BenchmarkStdMD5_64KB-16       	   15288	     78506 ns/op	 834.79 MB/s	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/Once-1296/AoC_2026/hashing/md5	50.549s
