@@ -5,7 +5,7 @@ import (
 	"strings"
 )
 func Part1(input string) {
-	// Implement the solution for day 1 here
+	// Implement the solution for day 1 part 1 here
 	fmt.Println("Part 1 solution for day 1")
 	mp := make(map[int]int)
 	// fmt.Printf("%s", input[:10])
