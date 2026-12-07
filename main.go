@@ -11,6 +11,7 @@ import (
 	"github.com/Once-1296/AoC_2026/days/day4"
 	"github.com/Once-1296/AoC_2026/days/day5"
 	"github.com/Once-1296/AoC_2026/days/day6"
+	"github.com/Once-1296/AoC_2026/days/day7"
 )
 
 func main() {
@@ -52,6 +53,9 @@ func main() {
 	case 6:
 		day6.Part1(input)
 		day6.Part2(input)
+	case 7:
+		day7.Part1(input)
+		day7.Part2(input)
 	default:
 		fmt.Printf("Day %d is not implemented yet.\n", day)
 	}
