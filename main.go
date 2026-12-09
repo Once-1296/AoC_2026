@@ -5,6 +5,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+
 	"github.com/Once-1296/AoC_2026/days/day1"
 	"github.com/Once-1296/AoC_2026/days/day2"
 	"github.com/Once-1296/AoC_2026/days/day3"
@@ -13,6 +14,7 @@ import (
 	"github.com/Once-1296/AoC_2026/days/day6"
 	"github.com/Once-1296/AoC_2026/days/day7"
 	"github.com/Once-1296/AoC_2026/days/day8"
+	"github.com/Once-1296/AoC_2026/days/day9"
 )
 
 func main() {
@@ -60,6 +62,9 @@ func main() {
 	case 8:
 		day8.Part1(input)
 		day8.Part2(input)
+	case 9:
+		day9.Part1(input)
+		day9.Part2(input)
 	default:
 		fmt.Printf("Day %d is not implemented yet.\n", day)
 	}

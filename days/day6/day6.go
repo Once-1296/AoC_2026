@@ -102,8 +102,7 @@ func Part1(input string) {
 		}
 		output += srow + "\n"
 	}
-	outfile := fmt.Sprint("helpers/day6.txt")
-	os.WriteFile(outfile, []byte(output), os.ModeAppend)
+	os.WriteFile("helpers/day6.txt", []byte(output), os.ModeAppend)
 	fmt.Printf("ans: %d\n", grid[n/2][n/2])
 }
 
