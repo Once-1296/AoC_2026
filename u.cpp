@@ -1,3 +1,8 @@
+/*
+credit: https://github.com/biggysmith/advent_of_code_2026/blob/master/src/day10/day10.cpp
+u/biggy-smith
+*/
+
 #include <iostream>
 #include <fstream>
 #include <string>
@@ -151,7 +156,7 @@ auto shortest_broadcast_distance(const grid_t& grid, const std::vector<pos_t>& s
             continue;
         }
         visited.insert(curr.pos);
-        if(curr.f() > 28)break;
+        // if(curr.f() > 28)break;
         if(curr.h == 0) {
             auto ggg = curr.g;
             // while(parmp[curr].pos != curr.pos) {
