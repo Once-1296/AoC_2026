@@ -5,8 +5,6 @@ import (
 	"encoding/binary"
 	"fmt"
 	"strings"
-
-	"github.com/shellfly/algo/algs4"
 )
 
 func solveMaze(maze string) int {
@@ -230,9 +228,19 @@ func help(grid [][]byte, robots []Point, shelters map[Point]int) []int {
 	}
 	return tot
 }
+func PopBack[T any](s []T) (T, []T, bool) {
+	if len(s) == 0 {
+		var zero T
+		return zero, s, false
+	}
+	idx := len(s) - 1
+	val := s[idx]
 
+	var zero T
+	s[idx] = zero // Prevent memory leaks for reference types
+	return val, s[:idx], true
+}
 func solveMaze2(maze string) int {
-	PQ := algs4.NewMinPQ()
 	grid := make([][]byte, 0)
 	rows := strings.Split(maze, "\n")
 	for _, row := range rows {
@@ -254,57 +262,51 @@ func solveMaze2(maze string) int {
 	if fg {
 		return 0
 	}
-	openlist := make(map[[13]Point]int)
-	closed := make(map[[13]Point]int)
-	PQ.Insert(QueueItem{sc, 0, robots, Point{-1, -1}})
-	_, init := eval(grid, robots, shelters, 0)
-	openlist[makeConstSlice(robots)] = init
-	best := 10000000
-	for !PQ.IsEmpty() {
-		tp := PQ.DelMin()
-		conf, ok := tp.(QueueItem)
-		if !ok {
-			continue
-		}
-		scr := conf.score
-		if scr > openlist[makeConstSlice(conf.robots)] {
-			continue
-		}
-		if conf.score == conf.g {
-			best = conf.score
-			break
-		}
-		delete(openlist, makeConstSlice(conf.robots))
-		closed[makeConstSlice(conf.robots)] = 1
-		// fmt.Printf("score: %d\n", scr)
-		// hp := help(grid, conf.robots, shelters)
-		// for xi, x:= range hp {
-		// 	fmt.Printf("robot %d : %d, ", xi,x)
-		// }
-		// fmt.Printf("G: %d\n", conf.g)
-		if scr >= best {
-			break
-		}
+	
+	best := 1000
+	Q := make([]QueueItem,0)
+	Q = append(Q, QueueItem{sc, 0, robots, Point{-1, -1}})
+	tmpQ := make([]QueueItem, 0)
+	for i := 0; i < len(Q);i++{
+		fmt.Printf("i: %d : %d : %d\n",i,Q[i].g, best)
+		conf := Q[i]
 		nbors, dirs := getNbors(conf.robots, grid, conf.pdir)
-		for i, nbor := range nbors {
-			// if mp[makeConstSlice(nbor)] != 0{
-			// 	continue
-			// }
-			if closed[makeConstSlice(nbor)] != 0 {
-				continue
+		for i, nbor := range nbors {			
+			fg, nscr := eval(grid, nbor, shelters, conf.g+1)
+			if fg {
+				if best > nscr {
+					best=nscr
+					continue
+				}
 			}
-			_, nscr := eval(grid, nbor, shelters, conf.g+1)
-			if openlist[makeConstSlice(nbor)] == 0 {
-				openlist[makeConstSlice(nbor)] = nscr
-				PQ.Insert(QueueItem{nscr, conf.g + 1, nbor, dirs[i]})
-			} else if nscr >= openlist[makeConstSlice(nbor)] {
-				continue
-			} else {
-				openlist[makeConstSlice(nbor)] = nscr
-				PQ.Insert(QueueItem{nscr, conf.g + 1, nbor, dirs[i]})
+			// fmt.Printf("o: %d\n",conf.g + 1)
+			tmpQ = append(tmpQ,QueueItem{nscr, conf.g + 1, nbor, dirs[i]})
+			if len(tmpQ) > 1000 {
+				j := 0
+				for k:=0;k<1000;k++ {
+					if tmpQ[k].score > tmpQ[j].score {
+						j = k
+					}
+				}
+				tmpQ[j] = tmpQ[len(tmpQ)-1]
+				_,tmpQ,_ = PopBack(tmpQ)
 			}
 		}
-	}
+		if i + 1 == len(Q) || conf.g < Q[i+1].g {
+			if conf.g > best {
+				break
+			}
+			for {
+				if len(tmpQ) == 0 {
+					break
+				}
+				var val QueueItem
+				val, tmpQ,_ = PopBack(tmpQ)
+				// fmt.Printf("c: %d : %d\n", i, val.g)
+				Q = append(Q, val)
+			}
+		}
+	} 
 	return int(best)
 }
 
