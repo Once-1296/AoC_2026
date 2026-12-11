@@ -1,7 +1,7 @@
 package day10
 
 import (
-	"cmp"
+	"container/heap"
 	"encoding/binary"
 	"fmt"
 	"strings"
@@ -84,48 +84,17 @@ func makeConstSlice(pnts []Point) [13]Point {
 	return [13]Point(pnts)
 }
 
-func eval(grid [][]byte, robots []Point, shelters map[Point]int, G int) (bool, int) {
+func eval(robots []Point, dp [][]int) (bool, int) {
 	tot := 0
-	ct := 0
 	for _, P := range robots {
 		i, j := P.x, P.y
-		ct++
-		if shelters[P] != 0 {
+		if i == 0 || j == 0 {
 			continue
 		}
-		Q := make([][]int, 0)
-		Q = append(Q, []int{i, j, 0})
-		dirs := [][]int{{1, 0}, {0, 1}, {-1, 0}, {0, -1}}
-		mp := make(map[int]int)
-		mp[i+j*len(grid)] = 1
-		res := -1
-		for k := 0; k < len(Q); k++ {
-			ii, jj, dd := Q[k][0], Q[k][1], Q[k][2]
-			for _, dir := range dirs {
-				i2, j2 := ii+dir[0], jj+dir[1]
-				if i2 < 0 || j2 < 0 || i2 >= len(grid) || j2 >= len(grid[0]) {
-					continue
-				}
-				if grid[i2][j2] == byte('#') {
-					continue
-				}
-				if mp[i2+j2*len(grid)] == 1 {
-					continue
-				}
-				if shelters[Point{i2, j2}] != 0 {
-					res = dd + 1
-					break
-				}
-				mp[i2+j2*len(grid)] = 1
-				Q = append(Q, []int{i2, j2, dd + 1})
-			}
-			if res != -1 {
-				break
-			}
-		}
-		tot = max(tot, res)
+		// fmt.Printf("%d %d %d\n",i,j, dp[i][j])
+		tot = max(tot, dp[i][j])
 	}
-	return tot == 0, G + tot
+	return tot == 0, tot
 }
 
 func Part1(input string) {
@@ -141,35 +110,57 @@ func Part1(input string) {
 	fmt.Printf("ans: %d\n", p)
 }
 
-type QueueItem struct {
-	score  int
-	g      int
-	robots []Point
+type astarNode struct {
+	robots [13]Point
+	n      int // active robot count
+	g      int // moves taken so far
+	h      int // max distance to nearest shelter across all robots
+	f      int // g + h
 	pdir   Point
+	index  int
 }
 
-func (q QueueItem) String() string {
-	return fmt.Sprintf("score: %d\n", q.score)
-}
+type astarHeap []*astarNode
 
-func (q QueueItem) CompareTo(other interface{}) int {
-	// Type-assert 'other' back to QueueItem
-	o, ok := other.(QueueItem)
-	if !ok {
-		// Handle unexpected types (or panic depending on library expectations)
-		return 0
+func (h astarHeap) Len() int { return len(h) }
+
+func (h astarHeap) Less(i, j int) bool {
+	if h[i].f == h[j].f {
+		return h[i].h > h[j].h // tie-break toward smaller remaining h
 	}
-	// Compare by score
-	return cmp.Compare(q.score, o.score)
+	return h[i].f < h[j].f
 }
 
-func getNbors(robots []Point, grid [][]byte, pdir Point) ([][]Point, []Point) {
+func (h astarHeap) Swap(i, j int) {
+	h[i], h[j] = h[j], h[i]
+	h[i].index = i
+	h[j].index = j
+}
+
+func (h *astarHeap) Push(x any) {
+	n := len(*h)
+	item := x.(*astarNode)
+	item.index = n
+	*h = append(*h, item)
+}
+
+func (h *astarHeap) Pop() any {
+	old := *h
+	n := len(old)
+	item := old[n-1]
+	old[n-1] = nil
+	item.index = -1
+	*h = old[:n-1]
+	return item
+}
+
+func getNbors(robots [13]Point, grid [][]byte, pdir Point) ([][]Point, []Point) {
 	dirs := []Point{{1, 0}, {0, 1}, {-1, 0}, {0, -1}}
 	nbors := make([][]Point, 0)
 	for _, dir := range dirs {
-		if pdir == dir {
-			continue
-		}
+		// if pdir == (Point{-dir.x, -dir.y}) {
+		// 	continue
+		// }
 		nrobots := make([]Point, len(robots))
 		for i, robot := range robots {
 			nrobots[i] = robots[i]
@@ -187,19 +178,21 @@ func getNbors(robots []Point, grid [][]byte, pdir Point) ([][]Point, []Point) {
 	return nbors, dirs
 }
 
-func help(grid [][]byte, robots []Point, shelters map[Point]int) []int {
-	tot := []int{}
-	for _, P := range robots {
-		i, j := P.x, P.y
-		if shelters[P] != 0 {
-			continue
+func help(grid [][]byte, shelters map[Point]int) [][]int {
+	dp := make([][]int, 0)
+	for range len(grid) {
+		rdp := make([]int, 0)
+		for range len(grid[0]) {
+			rdp = append(rdp, int(1e9))
 		}
+		dp = append(dp, rdp)
+	}
+	for P := range shelters {
+		i, j := P.x, P.y
 		Q := make([][]int, 0)
 		Q = append(Q, []int{i, j, 0})
 		dirs := [][]int{{1, 0}, {0, 1}, {-1, 0}, {0, -1}}
-		mp := make(map[int]int)
-		mp[i+j*len(grid)] = 1
-		res := -1
+		dp[i][j] = 0
 		for k := 0; k < len(Q); k++ {
 			ii, jj, dd := Q[k][0], Q[k][1], Q[k][2]
 			for _, dir := range dirs {
@@ -210,37 +203,20 @@ func help(grid [][]byte, robots []Point, shelters map[Point]int) []int {
 				if grid[i2][j2] == byte('#') {
 					continue
 				}
-				if mp[i2+j2*len(grid)] == 1 {
+				if dp[i2][j2] <= dd+1 {
 					continue
 				}
-				if shelters[Point{i2, j2}] != 0 {
-					res = dd + 1
-					break
-				}
-				mp[i2+j2*len(grid)] = 1
+				dp[i2][j2] = dd + 1
 				Q = append(Q, []int{i2, j2, dd + 1})
 			}
-			if res != -1 {
-				break
-			}
 		}
-		tot = append(tot, res)
 	}
-	return tot
+	return dp
 }
-func PopBack[T any](s []T) (T, []T, bool) {
-	if len(s) == 0 {
-		var zero T
-		return zero, s, false
-	}
-	idx := len(s) - 1
-	val := s[idx]
 
-	var zero T
-	s[idx] = zero // Prevent memory leaks for reference types
-	return val, s[:idx], true
-}
 func solveMaze2(maze string) int {
+	PQ := &astarHeap{}
+	heap.Init(PQ)
 	grid := make([][]byte, 0)
 	rows := strings.Split(maze, "\n")
 	for _, row := range rows {
@@ -257,57 +233,61 @@ func solveMaze2(maze string) int {
 			}
 		}
 	}
-	fg, sc := eval(grid, robots, shelters, 0)
-	// fmt.Printf("initial score: %f\n", sc)
+	dp := help(grid, shelters)
+	// for _, rdp := range dp {
+	// 	for _, x := range rdp {
+	// 		fmt.Printf("%d ", x)
+	// 	}
+	// 	fmt.Print("\n")
+	// }
+	fg, h0 := eval(robots, dp)
 	if fg {
 		return 0
 	}
-	
-	best := 1000
-	Q := make([]QueueItem,0)
-	Q = append(Q, QueueItem{sc, 0, robots, Point{-1, -1}})
-	tmpQ := make([]QueueItem, 0)
-	for i := 0; i < len(Q);i++{
-		fmt.Printf("i: %d : %d : %d\n",i,Q[i].g, best)
-		conf := Q[i]
+	bestG := make(map[[13]Point]int)
+	initKey := makeConstSlice(robots)
+	bestG[initKey] = 0
+	heap.Push(PQ, &astarNode{
+		robots: initKey,
+		n:      len(robots),
+		g:      0,
+		h:      h0,
+		f:      h0,
+		pdir:   Point{-1, -1},
+	})
+	best := int(1e9)
+	for !(PQ.Len() == 0) {
+		conf := heap.Pop(PQ).(*astarNode)
+		if pG, exists := bestG[conf.robots]; exists && pG < conf.g {
+			continue
+		}
+		if conf.h == 0 {
+			return conf.g
+		}
+		if conf.f >= best {
+		// fmt.Printf("%d %d %d\n",conf.g, best, conf.f)
+			break
+		}
+		nextG := conf.g + 1
 		nbors, dirs := getNbors(conf.robots, grid, conf.pdir)
-		for i, nbor := range nbors {			
-			fg, nscr := eval(grid, nbor, shelters, conf.g+1)
-			if fg {
-				if best > nscr {
-					best=nscr
-					continue
-				}
+		for i, nbor := range nbors {
+			nKey := makeConstSlice(nbor)
+			if pNG, exists := bestG[nKey]; exists && pNG <= nextG {
+				continue
 			}
-			// fmt.Printf("o: %d\n",conf.g + 1)
-			tmpQ = append(tmpQ,QueueItem{nscr, conf.g + 1, nbor, dirs[i]})
-			if len(tmpQ) > 1000 {
-				j := 0
-				for k:=0;k<1000;k++ {
-					if tmpQ[k].score > tmpQ[j].score {
-						j = k
-					}
-				}
-				tmpQ[j] = tmpQ[len(tmpQ)-1]
-				_,tmpQ,_ = PopBack(tmpQ)
-			}
+			_, nh := eval(nbor, dp)
+			bestG[nKey] = nextG
+			heap.Push(PQ, &astarNode{
+				robots: nKey,
+				n:      len(robots),
+				g:      nextG,
+				h:      nh,
+				f:      nextG + nh,
+				pdir:   dirs[i],
+			})
 		}
-		if i + 1 == len(Q) || conf.g < Q[i+1].g {
-			if conf.g > best {
-				break
-			}
-			for {
-				if len(tmpQ) == 0 {
-					break
-				}
-				var val QueueItem
-				val, tmpQ,_ = PopBack(tmpQ)
-				// fmt.Printf("c: %d : %d\n", i, val.g)
-				Q = append(Q, val)
-			}
-		}
-	} 
-	return int(best)
+	}
+	return best
 }
 
 func Part2(input string) {

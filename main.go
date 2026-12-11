@@ -16,6 +16,7 @@ import (
 	"github.com/Once-1296/AoC_2026/days/day8"
 	"github.com/Once-1296/AoC_2026/days/day9"
 	"github.com/Once-1296/AoC_2026/days/day10"
+	"github.com/Once-1296/AoC_2026/days/day10alt"
 )
 
 func main() {
@@ -67,6 +68,8 @@ func main() {
 		day9.Part1(input)
 		day9.Part2(input)
 	case 10:
+		day10alt.Part1(input)
+		day10alt.Part2(input)
 		day10.Part1(input)
 		day10.Part2(input)
 	default:
