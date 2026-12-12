@@ -232,7 +232,7 @@ func Part1(input string) {
 			}
 		}
 	}
-	iters := 8
+	iters := 9
 	for range iters {
 		newDp := make(map[string]int)
 		for alpha, room := range mp {
