@@ -7,6 +7,10 @@ import (
 	"strings"
 
 	"github.com/Once-1296/AoC_2026/days/day1"
+	"github.com/Once-1296/AoC_2026/days/day10"
+	"github.com/Once-1296/AoC_2026/days/day10alt"
+	"github.com/Once-1296/AoC_2026/days/day11"
+	"github.com/Once-1296/AoC_2026/days/day12"
 	"github.com/Once-1296/AoC_2026/days/day2"
 	"github.com/Once-1296/AoC_2026/days/day3"
 	"github.com/Once-1296/AoC_2026/days/day4"
@@ -15,9 +19,6 @@ import (
 	"github.com/Once-1296/AoC_2026/days/day7"
 	"github.com/Once-1296/AoC_2026/days/day8"
 	"github.com/Once-1296/AoC_2026/days/day9"
-	"github.com/Once-1296/AoC_2026/days/day10"
-	"github.com/Once-1296/AoC_2026/days/day10alt"
-	"github.com/Once-1296/AoC_2026/days/day11"
 )
 
 func main() {
@@ -76,6 +77,9 @@ func main() {
 	case 11:
 		day11.Part1(input)
 		day11.Part2(input)
+	case 12:
+		day12.Part1(input)
+		day12.Part2(input)
 	default:
 		fmt.Printf("Day %d is not implemented yet.\n", day)
 	}
